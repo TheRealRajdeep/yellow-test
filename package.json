@@ -1,0 +1,37 @@
+{
+  "name": "nitrolite-tutorial",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx tsx connect_auth_get_balances.ts",
+    "dev": "npx tsx watch connect_auth_get_balances.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "mnemonic-to-private-key": "ts-node scripts/mnemonic_to_private_key.ts"
+  },
+  "keywords": [
+    "nitrolite",
+    "erc7824",
+    "state-channels",
+    "ethereum",
+    "l2",
+    "tutorial"
+  ],
+  "author": "",
+  "license": "ISC",
+  "description": "A TypeScript demo application showing how to connect to the Yellow network, authenticate using wallet signatures, and receive real-time balance updates using Nitrolite (ERC-7824).",
+  "dependencies": {
+    "@erc7824/nitrolite": "^0.5.3",
+    "@types/yargs": "^17.0.35",
+    "buffer": "^6.0.3",
+    "dotenv": "^17.2.3",
+    "events": "^3.3.0",
+    "process": "^0.11.10",
+    "viem": "^2.43.5",
+    "yargs": "^18.0.0",
+    "yellow-ts": "^0.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "ts-node": "^10.9.2"
+  }
+}
