@@ -6,7 +6,7 @@ import {
     formatUnits,
     parseUnits,
 } from 'viem';
-import { base } from 'viem/chains';
+import { polygon } from 'viem/chains';
 import {
     Allocation,
     FinalState,
@@ -28,7 +28,7 @@ import { hideBin } from 'yargs/helpers';
 
 import { authenticate, publicClient, walletClient } from '../lib/auth';
 
-const BASE_CHAIN_ID = base.id;
+const POLYGON_CHAIN_ID = polygon.id;
 const USDC_DECIMALS = 6;
 
 // Parse command line arguments
@@ -107,7 +107,7 @@ export async function main() {
     // State tracking
     let brokerAddress: string;
     let nitroliteClient: NitroliteClient;
-    let baseNetwork: {
+    let polygonNetwork: {
         chainId: number;
         custodyAddress: string;
         adjudicatorAddress: string;
@@ -129,13 +129,13 @@ export async function main() {
 
     brokerAddress = broker;
 
-    baseNetwork = networks.find((n) => n.chainId === BASE_CHAIN_ID) as {
+    polygonNetwork = networks.find((n) => n.chainId === POLYGON_CHAIN_ID) as {
         chainId: number;
         custodyAddress: string;
         adjudicatorAddress: string;
     };
-    if (!baseNetwork) {
-        console.error(`❌ Could not find Base network (${BASE_CHAIN_ID}) in config`);
+    if (!polygonNetwork) {
+        console.error(`❌ Could not find Polygon network (${POLYGON_CHAIN_ID}) in config`);
         await yellow.disconnect();
         process.exit(1);
     }
@@ -163,10 +163,10 @@ export async function main() {
         walletClient: walletClient as any,
         stateSigner: new WalletStateSigner(walletClient),
         addresses: {
-            custody: baseNetwork.custodyAddress as `0x${string}`,
-            adjudicator: baseNetwork.adjudicatorAddress as `0x${string}`,
+            custody: polygonNetwork.custodyAddress as `0x${string}`,
+            adjudicator: polygonNetwork.adjudicatorAddress as `0x${string}`,
         },
-        chainId: BASE_CHAIN_ID,
+        chainId: POLYGON_CHAIN_ID,
         challengeDuration: 3600n,
     });
 

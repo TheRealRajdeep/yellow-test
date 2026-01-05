@@ -4,7 +4,7 @@ import { generateSessionKey } from './lib/utils';
 
 import { createPublicClient, createWalletClient, http } from 'viem'
 import { mnemonicToAccount } from 'viem/accounts'
-import { base } from 'viem/chains'
+import { polygon } from 'viem/chains'
 import { config } from 'dotenv'
 import { Client } from 'yellow-ts'
 
@@ -21,7 +21,7 @@ export async function main() {
     config()
 
     const publicClient = createPublicClient({
-        chain: base,
+        chain: polygon,
         transport: http(),
     })
 
@@ -37,7 +37,7 @@ export async function main() {
 
     const walletClient = createWalletClient({
         account,
-        chain: base,
+        chain: polygon,
         transport: http(),
     })
     const sessionKey = generateSessionKey();

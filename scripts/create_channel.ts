@@ -1,7 +1,7 @@
 import { config } from 'dotenv'
 import { createPublicClient, createWalletClient, http } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts'
-import { base } from 'viem/chains'
+import { polygon } from 'viem/chains'
 import { generateSessionKey } from '../lib/utils';
 import { Client } from 'yellow-ts'
 import { 
@@ -23,15 +23,15 @@ import {
 
 config()
 
-function getBaseContractAddresses() {
+function getPolygonContractAddresses() {
     return {
         custody: '0x490fb189DdE3a01B00be9BA5F41e3447FbC838b6',
         adjudicator: '0x7de4A0736Cf5740fD3Ca2F2e9cc85c9AC223eF0C',
     }
 }
 
-const USDC_TOKEN_BASE = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
-const BASE_CHAIN_ID = base.id;
+const USDC_TOKEN_POLYGON = '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359';
+const POLYGON_CHAIN_ID = polygon.id;
 
 export async function main() {
     // Load the wallet from the environment variable
@@ -39,12 +39,12 @@ export async function main() {
     
     const walletClient = createWalletClient({
         account: wallet,
-        chain: base,
+        chain: polygon,
         transport: http(),
     })
 
     const publicClient = createPublicClient({
-        chain: base,
+        chain: polygon,
         transport: http(),
     })
 
@@ -104,13 +104,13 @@ export async function main() {
                 if (message.params.success) {
                     console.log('✅ Authentication successful');
 
-                    // Step 2: Create a channel for USDC on Base
+                    // Step 2: Create a channel for USDC on Polygon
                     const createChannelMessage = await createCreateChannelMessage(sessionSigner, {
-                        chain_id: BASE_CHAIN_ID,
-                        token: USDC_TOKEN_BASE as `0x${string}`,
+                        chain_id: POLYGON_CHAIN_ID,
+                        token: USDC_TOKEN_POLYGON as `0x${string}`,
                     });
 
-                    console.log('📤 Creating channel for USDC on Base...');
+                    console.log('📤 Creating channel for USDC on Polygon...');
                     yellow.sendMessage(createChannelMessage);
                 } else {
                     console.error('❌ Authentication failed:', message.params);
@@ -128,8 +128,8 @@ export async function main() {
                     walletClient,
                     publicClient: publicClient as any,
                     stateSigner: new WalletStateSigner(walletClient),
-                    addresses: getBaseContractAddresses() as ContractAddresses,
-                    chainId: BASE_CHAIN_ID,
+                    addresses: getPolygonContractAddresses() as ContractAddresses,
+                    chainId: POLYGON_CHAIN_ID,
                     challengeDuration: 3600n,
                 });
                 //console.log(JSON.stringify(message.params, null, 2));
