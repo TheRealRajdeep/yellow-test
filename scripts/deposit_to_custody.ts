@@ -1,17 +1,17 @@
-// This script deposits USDC to the custody contract on Polygon
+// This script deposits USDC to the custody contract on Base
 
 import { ContractAddresses, NitroliteClient, WalletStateSigner } from "@erc7824/nitrolite";
 import { config } from "dotenv";
 import { createWalletClient, formatUnits, http, parseUnits } from "viem";
 import { mnemonicToAccount } from "viem/accounts";
-import { polygon } from "viem/chains";
+import { base, polygon } from "viem/chains";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
 import { getContractAddresses } from "../lib/utils";
 import { publicClient } from "../lib/auth";
 
-const POLYGON_CHAIN_ID = polygon.id;
-const USDC_TOKEN_POLYGON = '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359';
+const BASE_CHAIN_ID = base.id;
+const USDC_TOKEN_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const USDC_DECIMALS = 6;
 
 const argv = yargs(hideBin(process.argv))
@@ -45,13 +45,13 @@ export async function main() {
 
     const walletClient = createWalletClient({
         account,
-        chain: polygon,
+        chain: base,
         transport: http(),
     })
 
-    // fetch available balance in USDC on Polygon network for the wallet address
+    // fetch available balance in USDC on Base network for the wallet address
     const balance = await publicClient.readContract({
-        address: USDC_TOKEN_POLYGON as `0x${string}`,
+        address: USDC_TOKEN_BASE as `0x${string}`,
         abi: [{
             name: 'balanceOf',
             type: 'function',
@@ -63,21 +63,21 @@ export async function main() {
         args: [walletClient.account?.address as `0x${string}`],
     });
 
-    console.log('Available balance in USDC on Polygon network for the wallet address', formatUnits(balance, 6));
+    console.log('Available balance in USDC on Base network for the wallet address', formatUnits(balance, 6));
 
     const nitroliteClient = new NitroliteClient({
         walletClient,
         publicClient: publicClient as any,
         stateSigner: new WalletStateSigner(walletClient),
-        addresses: getContractAddresses(POLYGON_CHAIN_ID) as ContractAddresses,
-        chainId: POLYGON_CHAIN_ID,
+        addresses: getContractAddresses(BASE_CHAIN_ID) as ContractAddresses,
+        chainId: BASE_CHAIN_ID,
         challengeDuration: 3600n,
     })
 
     const depositAmountInUnits = parseUnits(amount, USDC_DECIMALS);
     console.log(`Depositing ${amount} USDC (${depositAmountInUnits} units) to custody...`);
 
-    const depositHash = await nitroliteClient.deposit(USDC_TOKEN_POLYGON, depositAmountInUnits);
+    const depositHash = await nitroliteClient.deposit(USDC_TOKEN_BASE, depositAmountInUnits);
 
     console.log('Deposit tx hash', depositHash);
 

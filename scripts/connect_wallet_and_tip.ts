@@ -2,7 +2,7 @@
 import { config } from 'dotenv'
 import { createWalletClient, http } from 'viem';
 import { mnemonicToAccount } from 'viem/accounts'
-import { polygon } from 'viem/chains'
+import { polygon, base } from 'viem/chains'
 import { generateSessionKey } from '../lib/utils';
 import { Client } from 'yellow-ts'
 import { createAuthRequestMessage, RPCMethod, RPCResponse, createEIP712AuthMessageSigner, createAuthVerifyMessage, AuthChallengeResponse, createECDSAMessageSigner, createTransferMessage } from '@erc7824/nitrolite';
@@ -17,7 +17,7 @@ export async function main() {
     
     const walletClient = createWalletClient({
         account: wallet,
-        chain: polygon,
+        chain: base,
         transport: http(),
     })
 

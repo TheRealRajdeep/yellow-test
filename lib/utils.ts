@@ -1,6 +1,6 @@
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { type Address } from 'viem';
-import { polygon } from 'viem/chains';
+import { polygon, base } from 'viem/chains';
 import { ContractAddresses } from '@erc7824/nitrolite';
 
 export interface SessionKey {
@@ -15,7 +15,7 @@ export const generateSessionKey = (): SessionKey => {
 };
 
 export function getContractAddresses(chainId: number): ContractAddresses {
-    if (chainId === polygon.id) {
+    if (chainId === polygon.id || chainId === base.id) {
         return {
             custody: '0x490fb189DdE3a01B00be9BA5F41e3447FbC838b6',
             adjudicator: '0x7de4A0736Cf5740fD3Ca2F2e9cc85c9AC223eF0C',

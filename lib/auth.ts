@@ -3,7 +3,7 @@ import { Client } from 'yellow-ts';
 
 import { createPublicClient, createWalletClient, http } from 'viem'
 import { mnemonicToAccount } from 'viem/accounts'
-import { polygon } from 'viem/chains'
+import { polygon, base } from 'viem/chains'
 import { generateSessionKey, SessionKey } from './utils';
 
 import { config } from 'dotenv'
@@ -17,7 +17,7 @@ const APP_NAME = 'Test app';
 const SESSION_DURATION = 3600; // 1 hour
 
 export const publicClient = createPublicClient({
-    chain: polygon,
+    chain: base,
     transport: http(),
 })
 
@@ -32,7 +32,7 @@ const account = mnemonicToAccount(seedPhrase);
 
 export const walletClient = createWalletClient({
     account,
-    chain: polygon,
+    chain: base,
     transport: http(),
 })
 export async function authenticate(client: Client): Promise<SessionKey> {

@@ -12,7 +12,7 @@ import {
   type Address,
   type Hex
 } from 'viem';
-import { polygon } from 'viem/chains';
+import { polygon, base } from 'viem/chains';
 import { Client } from 'yellow-ts';
 import {
   NitroliteClient,
@@ -40,10 +40,10 @@ if (typeof window !== 'undefined') {
   window.Buffer = Buffer;
 }
 
-// Configuration for Polygon Mainnet
-const CURRENT_CHAIN = polygon;
-const POLYGON_CHAIN_ID = CURRENT_CHAIN.id;
-const USDC_TOKEN_POLYGON = '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'; // USDC on Polygon
+// Configuration for Base Mainnet
+const CURRENT_CHAIN = base;
+const BASE_CHAIN_ID = CURRENT_CHAIN.id;
+const USDC_TOKEN_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USDC on Base
 const USDC_DECIMALS = 6;
 const YELLOW_WS_URL = 'wss://clearnet.yellow.com/ws';
 
@@ -74,7 +74,7 @@ function App() {
         <span>[{new Date().toLocaleTimeString()}] {text}</span>
         {hash && (
           <a
-            href={`https://polygonscan.com/tx/${hash}`}
+            href={`https://basescan.org/tx/${hash}`}
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: '#646cff', marginLeft: '10px' }}
@@ -122,7 +122,7 @@ function App() {
 
       // Fetch balance
       const bal = await publicC.readContract({
-        address: USDC_TOKEN_POLYGON as Address,
+        address: USDC_TOKEN_BASE as Address,
         abi: [{
           name: 'balanceOf',
           type: 'function',
@@ -179,19 +179,19 @@ function App() {
     try {
       log(`Depositing ${depositAmount} USDC to custody...`);
       const amountUnits = parseUnits(depositAmount, USDC_DECIMALS);
-      console.log(POLYGON_CHAIN_ID, getContractAddresses(POLYGON_CHAIN_ID))
+      console.log(BASE_CHAIN_ID, getContractAddresses(BASE_CHAIN_ID))
       const nitrolite = new NitroliteClient({
         walletClient,
         publicClient: publicClient as any,
         stateSigner: new WalletStateSigner(walletClient),
-        addresses: getContractAddresses(POLYGON_CHAIN_ID),
-        chainId: POLYGON_CHAIN_ID,
+        addresses: getContractAddresses(BASE_CHAIN_ID),
+        chainId: BASE_CHAIN_ID,
         challengeDuration: 3600n,
       });
 
       // Approve tokens first
       const approvalTx = await walletClient.writeContract({
-        address: USDC_TOKEN_POLYGON as Address,
+        address: USDC_TOKEN_BASE as Address,
         abi: [{
           name: 'approve',
           type: 'function',
@@ -203,7 +203,7 @@ function App() {
           outputs: [{ name: '', type: 'bool' }]
         }],
         functionName: 'approve',
-        args: [getContractAddresses(POLYGON_CHAIN_ID).custody as Address, amountUnits],
+        args: [getContractAddresses(BASE_CHAIN_ID).custody as Address, amountUnits],
         chain: CURRENT_CHAIN,
         account: address
       });
@@ -211,7 +211,7 @@ function App() {
       await publicClient.waitForTransactionReceipt({ hash: approvalTx });
       log('Approval confirmed');
 
-      const txHash = await nitrolite.deposit(USDC_TOKEN_POLYGON, amountUnits);
+      const txHash = await nitrolite.deposit(USDC_TOKEN_BASE, amountUnits);
       log(`Deposit Transaction Hash: ${txHash}`, txHash);
 
       const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
@@ -230,7 +230,7 @@ function App() {
       const sessionSigner = createECDSAMessageSigner(sessionKey.privateKey);
 
       const createMsg = await createCreateChannelMessage(sessionSigner, {
-        chain_id: POLYGON_CHAIN_ID,
+        chain_id: BASE_CHAIN_ID,
         // For Yellow Sandbox, sometimes token address must be omitted or specific. 
         // Trying to pass the asset name logic or finding the right one.
         // However, the error 'token not supported' with the address suggests the server validates it.
@@ -244,7 +244,7 @@ function App() {
         // But the type requires it?
         // Let's try passing the address that corresponds to 'ytest.usd' if we can find it.
         // Since I can't find it, I will try to use the one from the tutorial if it differs.
-        token: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359',
+        token: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
       });
 
       // We need to listen for the specific response for channel creation
@@ -258,8 +258,8 @@ function App() {
             walletClient,
             publicClient: publicClient as any,
             stateSigner: new WalletStateSigner(walletClient),
-            addresses: getContractAddresses(POLYGON_CHAIN_ID),
-            chainId: POLYGON_CHAIN_ID,
+            addresses: getContractAddresses(BASE_CHAIN_ID),
+            chainId: BASE_CHAIN_ID,
             challengeDuration: 3600n,
           });
 
@@ -309,10 +309,10 @@ function App() {
           configListener(); // remove listener
 
           const { networks, brokerAddress } = message.params as any;
-          const polygonNet = networks.find((n: any) => n.chainId === POLYGON_CHAIN_ID);
+          const baseNet = networks.find((n: any) => n.chainId === BASE_CHAIN_ID);
 
-          if (!polygonNet) {
-            log('Polygon network not found in config');
+          if (!baseNet) {
+            log('Base network not found in config');
             return;
           }
 
@@ -342,10 +342,10 @@ function App() {
                 publicClient: publicClient as any,
                 stateSigner: new WalletStateSigner(walletClient),
                 addresses: {
-                  custody: polygonNet.custodyAddress,
-                  adjudicator: polygonNet.adjudicatorAddress
+                  custody: baseNet.custodyAddress,
+                  adjudicator: baseNet.adjudicatorAddress
                 },
-                chainId: POLYGON_CHAIN_ID,
+                chainId: BASE_CHAIN_ID,
                 challengeDuration: 3600n,
               });
 
